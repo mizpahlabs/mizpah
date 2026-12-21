@@ -1,0 +1,10 @@
+# secrets - never commit
+.env
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Mac
+.DS_Store
+# private data (sample logs stay on this Mac)
+data/
