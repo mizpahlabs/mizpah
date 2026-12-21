@@ -7,3 +7,5 @@ A-005,2026-12-01 13:05:44,Office macro launched PowerShell,high,10.0.3.91,ws-212
 A-006,2026-12-01 15:20:03,Port scan detected,medium,192.0.2.130,web-01,none,"Connections to 1,024 ports in 40 seconds"
 A-007,2026-12-01 21:10:19,Login outside working hours,low,10.0.5.12,ws-118,abrown,Login at 9:10 PM from the user's usual workstation
 A-008,2026-12-01 22:58:36,Impossible travel,high,203.0.113.200,mail-01,jsmith,Login from Singapore 40 minutes after a login from Newark
+A-009,2026-12-02 03:41:12,Repeated SSH login attempts,high,118.25.6.39,web-01,root,312 failed SSH logins for user root in 10 minutes
+A-010,2026-12-02 09:15:30,Spike in DNS traffic,low,8.8.8.8,ws-118,abrown,Workstation exchanged 900 DNS queries in 1 minute with 8.8.8.8
