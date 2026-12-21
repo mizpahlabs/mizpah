@@ -1,0 +1,9 @@
+alert_id,timestamp,alert_name,severity,src_ip,dest_host,user,details
+A-001,2026-12-01 02:14:07,Multiple failed logins,high,203.0.113.45,vpn-gw-01,jsmith,"27 failed logins in 5 minutes, then 1 successful login"
+A-002,2026-12-01 08:02:55,New admin account created,critical,10.0.4.22,dc-01,svc_backup,Account helpdesk2 was added to Domain Admins by a service account
+A-003,2026-12-01 09:30:12,Antivirus update failed,low,10.0.2.15,ws-114,SYSTEM,Signature update server timed out
+A-004,2026-12-01 11:47:31,Large upload to unknown site,medium,10.0.3.88,ws-207,mlee,1.2 GB sent to 198.51.100.77 over HTTPS
+A-005,2026-12-01 13:05:44,Office macro launched PowerShell,high,10.0.3.91,ws-212,kpatel,WINWORD.EXE started powershell.exe with an encoded command
+A-006,2026-12-01 15:20:03,Port scan detected,medium,192.0.2.130,web-01,none,"Connections to 1,024 ports in 40 seconds"
+A-007,2026-12-01 21:10:19,Login outside working hours,low,10.0.5.12,ws-118,abrown,Login at 9:10 PM from the user's usual workstation
+A-008,2026-12-01 22:58:36,Impossible travel,high,203.0.113.200,mail-01,jsmith,Login from Singapore 40 minutes after a login from Newark
