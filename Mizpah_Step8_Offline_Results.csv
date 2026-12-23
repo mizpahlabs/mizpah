@@ -1,0 +1,11 @@
+alert_id,expected_verdict,label_status,documented_step7_verdict,offline_rule_verdict,offline_vs_expected,live_claude_verdict,model_status,priority,review_status,rationale
+A-001,LIKELY_REAL,Proposed; needs analyst confirmation,,LIKELY_REAL,MATCH,,NOT_RUN_OFFLINE,HIGH,PENDING,A large authentication-failure burst warrants investigation regardless of IP reputation.
+A-002,LIKELY_REAL,Documented exercise label,NEEDS_MORE_INFO,LIKELY_REAL,MATCH,,NOT_RUN_OFFLINE,HIGH,PENDING,A service account granted privileged domain membership; authorization has not been verified.
+A-003,NEEDS_MORE_INFO,Proposed; needs analyst confirmation,,NEEDS_MORE_INFO,MATCH,,NOT_RUN_OFFLINE,LOW,PENDING,A timeout may be routine; successful retry and endpoint protection status are unverified.
+A-004,NEEDS_MORE_INFO,Proposed; needs analyst confirmation,,NEEDS_MORE_INFO,MATCH,,NOT_RUN_OFFLINE,MEDIUM,PENDING,An upload to an unknown destination merits context; volume alone does not establish exfiltration.
+A-005,LIKELY_REAL,Proposed; needs analyst confirmation,,LIKELY_REAL,MATCH,,NOT_RUN_OFFLINE,HIGH,PENDING,Office launched an encoded PowerShell command; the behavior merits investigation.
+A-006,LIKELY_REAL,Proposed; needs analyst confirmation,,LIKELY_REAL,MATCH,,NOT_RUN_OFFLINE,MEDIUM,PENDING,Rapid connections to many ports suggest scanning; authorization has not been verified.
+A-007,NEEDS_MORE_INFO,Proposed; needs analyst confirmation,,NEEDS_MORE_INFO,MATCH,,NOT_RUN_OFFLINE,LOW,PENDING,A familiar device reduces concern but does not establish authorized access.
+A-008,LIKELY_REAL,Proposed; needs analyst confirmation,,LIKELY_REAL,MATCH,,NOT_RUN_OFFLINE,HIGH,PENDING,The alert reports closely spaced geographically inconsistent logins; VPN use remains possible.
+A-009,LIKELY_REAL,Documented exercise label,LIKELY_FALSE_ALARM,LIKELY_REAL,MATCH,,NOT_RUN_OFFLINE,HIGH,PENDING,A large authentication-failure burst warrants investigation regardless of IP reputation.
+A-010,LIKELY_FALSE_ALARM,Documented exercise label,LIKELY_FALSE_ALARM,NEEDS_MORE_INFO,DIFFERS,,NOT_RUN_OFFLINE,MEDIUM,PENDING,A known resolver alone cannot explain the reported unusual DNS volume.
