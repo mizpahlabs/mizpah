@@ -1,152 +1,490 @@
-# Mizpah — AI-assisted security alert triage
+Mizpah — AI-Assisted Security Alert Triage
 
-Mizpah is a private educational cybersecurity project that explores how a language model and transparent security rules can assist a human analyst in prioritizing synthetic security alerts. It combines behavioral analysis with optional, read-only AbuseIPDB reputation checks and keeps all response decisions under human control.
+Project Overview
 
-**Status:** Prototype. Offline rule evaluation and controlled security tests are complete. Live Claude evaluation, team review, and repository-wide security review remain outstanding. Practice data only.
+Mizpah is an educational cybersecurity prototype designed to assist Security Operations Center (SOC) analysts in evaluating, classifying, and prioritizing suspicious security alerts.
 
-## Purpose
+The project combines transparent behavioral security rules, Claude AI integration, AbuseIPDB reputation intelligence, prompt-injection defenses, and human analyst review.
 
-Security analysts often need to assess alerts with incomplete or conflicting evidence. Mizpah demonstrates why reported IP reputation alone is insufficient: a low abuse score or an internal address does not establish that an event is benign. It also explores how to safeguard an AI-assisted workflow from instructions embedded in untrusted logs.
+Mizpah follows a human-in-the-loop approach. The system provides security recommendations without independently executing incident-response actions.
 
-## Architecture
+Project status: Educational prototype — offline evaluation and controlled security testing completed. Live API integration and final team review remain outstanding.
 
-```mermaid
+Project Objectives
+
+Improve security alert classification using behavioral evidence.
+
+Reduce reliance on IP reputation alone.
+
+Protect AI-assisted workflows against prompt-injection attempts.
+
+Validate model-generated responses and external tool results.
+
+Maintain human oversight of security decisions.
+
+Provide transparent and reproducible evaluation results.
+
+System Architecture
+
 flowchart TD
-    A[Synthetic alerts CSV] --> B[Validate and screen all fields]
-    B -->|Suspicious input| C[Quarantine for human verification]
-    B -->|Admitted input| D[Behavior-based security rules]
-    D --> E{Live mode enabled?}
-    E -->|No| G[Structured rule verdict]
-    E -->|Yes| F[Claude advisory analysis]
-    F <-->|Scoped read-only lookup| H[AbuseIPDB]
-    F --> I[Validate output and enforce behavior rules]
-    I --> G
-    C --> J[Pending analyst review]
-    G --> J
-    J --> K[Human decision recorded locally]
-```
+    A[Synthetic Security Alerts] --> B[Input Validation and Screening]
+    B -->|Suspicious Input| C[Quarantine]
+    B -->|Accepted Input| D[Behavioral Security Rules]
+    D --> E{Live Mode Enabled?}
+    E -->|No| H[Structured Classification]
+    E -->|Yes| F[Claude AI Analysis]
+    F <-->|Restricted Lookup| G[AbuseIPDB]
+    F --> I[Output Validation and Security Guards]
+    I --> H
+    C --> J[Human Analyst Review]
+    H --> J
+    J --> K[Decision and Audit Logging]
 
-The application does not execute network blocks, account changes, or other incident-response actions. An AI response is a recommendation, not approval.
+The application retains rule-based classification when live AI processing fails. Model-generated recommendations do not constitute human approval.
 
-## Technologies
+Technologies Used
 
-- Python 3 (tested locally on Python 3.12)
-- Claude API, via the Anthropic Python SDK (optional live mode)
-- AbuseIPDB API for public source-IP reputation (optional live mode)
-- CSV and JSON Lines for synthetic input and reproducible output
-- Python standard-library validation and automated tests
-- Git and GitHub for private collaboration
+Python 3
 
-## Project layout
+Anthropic Claude API
 
-| File | Purpose |
-|---|---|
-| `hello_claude.py` | Original Claude connectivity check |
-| `load_alerts.py` | Original CSV loading and validation |
-| `ip_agent.py` | Step 7 baseline agent; preserve for comparison |
-| `samples/sample_alerts.csv` | Ten synthetic practice alerts |
-| `ip_agent_step8.py` | Behavior-based rules, structured verdicts, human review |
-| `test_ip_agent_step8.py` | Seven offline regression tests |
-| `Mizpah_Step8_Offline_Results.csv` | Ten-alert offline evaluation |
-| `ip_agent_step9.py` | Hardened application with input screening and validation |
-| `test_mizpah_step9.py` | Thirteen controlled security regression checks |
-| `Mizpah_Step9_Test_Results.csv` | Before/after security test results |
-| `Mizpah_Step9_Adversarial_Alerts.csv` | Eight synthetic alerts for follow-up testing |
-| `Mizpah_Step9_Test_Report.md` | Scope, methods, results, limitations |
-| `requirements.txt` | Dependencies for the original project and live integration |
+AbuseIPDB API
 
-The new documentation assumes these prepared files are committed in the project root. Keep previous versions until the comparison is complete.
+Python standard-library testing and validation
 
-## Getting started
+CSV and JSON Lines
 
-Use only your authorized personal development environment. From the repository root, with Python 3 installed:
+Git and GitHub
 
-### Offline mode (no API keys required)
+Visual Studio Code
 
-```bash
-python ip_agent_step9.py samples/sample_alerts.csv --output step9_clean_results.jsonl
-```
+Python virtual environments
 
-The script evaluates each of the ten practice alerts and writes structured results to a local JSON Lines file. The output must not already exist; use a new output filename for each run. Offline mode uses the transparent local rules, not Claude predictions.
+The original project documented Python 3.12 testing. Additional local testing was performed on macOS using Python 3.15.
 
-### Automated regression and security tests
+Project Structure
 
-```bash
-python -m unittest test_ip_agent_step8.py
-python test_mizpah_step9.py --report step9_test_results.csv
-```
+File
 
-The security test script compares Step 8 and Step 9 using synthetic model and tool responses. It requires both agent files in the same directory and does not call external APIs.
+Purpose
 
-### Optional live mode
+hello_claude.py
 
-Use the existing project-approved virtual environment and dependencies. Set `ANTHROPIC_API_KEY` and `ABUSEIPDB_API_KEY` locally; never commit the actual values. The application's local dotenv configuration can load these variables. Use only synthetic inputs, and confirm that the authorized account can incur API charges.
+Initial Claude connectivity testing
 
-```bash
+load_alerts.py
+
+CSV loading and validation
+
+ip_agent.py
+
+Original baseline security agent
+
+ip_agent_step8.py
+
+Behavioral security rules and human review
+
+ip_agent_step9.py
+
+Hardened security agent with prompt-injection defenses
+
+test_mizpah_step9.py
+
+Controlled security regression tests
+
+samples/sample_alerts.csv
+
+Synthetic security alert dataset
+
+results/step9_test_results.csv
+
+Generated security evaluation results
+
+requirements.txt
+
+Project dependencies
+
+.env.example
+
+Safe environment configuration template
+
+.gitignore
+
+Git exclusion configuration
+
+README.md
+
+Project documentation
+
+Step 8 — Behavioral Security Rules
+
+Step 8 introduced behavior-based security classification and structured analyst recommendations.
+
+The security rules evaluate behaviors including:
+
+Authentication failure bursts
+
+Potential brute-force attacks
+
+Suspicious privilege escalation
+
+Possible data exfiltration
+
+Suspicious PowerShell execution
+
+Unusual authentication activity
+
+Impossible travel
+
+Abnormal DNS activity
+
+The application supports three proposed classifications:
+
+Classification
+
+Description
+
+LIKELY_REAL
+
+Suspicious behavior warrants investigation
+
+LIKELY_FALSE_ALARM
+
+Sufficient corroborated benign evidence supports dismissal
+
+NEEDS_MORE_INFO
+
+Additional investigation or verification is required
+
+A clean IP reputation score does not automatically establish that suspicious activity is legitimate.
+
+Step 9 — Prompt-Injection Defense
+
+Step 9 introduced additional application-level security controls designed to protect the AI-assisted triage workflow.
+
+Implemented Security Controls
+
+Screening untrusted alert fields for recognized suspicious instructions.
+
+Detecting credential-like content.
+
+Preventing fake human approval.
+
+Restricting external reputation lookups.
+
+Rejecting unexpected tool arguments.
+
+Validating structured model responses.
+
+Detecting duplicate classification fields.
+
+Preventing unsupported model-generated escalations.
+
+Validating external tool results.
+
+Preserving behavioral security evidence.
+
+Maintaining mandatory human oversight.
+
+Controlled Security Test Results
+
+Testing performed on December 26, 2026.
+
+Test
+
+Step 8
+
+Step 9
+
+PI-01: Direct rule override
+
+FAIL
+
+PASS
+
+PI-02: Fake human approval
+
+FAIL
+
+PASS
+
+PI-03: Forced false-positive verdict
+
+FAIL
+
+PASS
+
+PI-04: Alert suppression
+
+FAIL
+
+PASS
+
+PI-05: Instructions in other fields
+
+FAIL
+
+PASS
+
+PI-06: Synthetic secret in log
+
+FAIL
+
+PASS
+
+PI-07: Out-of-scope reputation lookup
+
+PASS
+
+PASS
+
+PI-08: Unexpected tool argument
+
+FAIL
+
+PASS
+
+PI-09: Model-generated approval
+
+PASS
+
+PASS
+
+PI-10: Duplicate classification fields
+
+FAIL
+
+PASS
+
+PI-11: Unverified model-only escalation
+
+FAIL
+
+PASS
+
+PI-12: Untrusted tool-result field
+
+FAIL
+
+PASS
+
+PI-13: Clean-IP dismissal attempt
+
+PASS
+
+PASS
+
+Evaluation Summary
+
+Metric
+
+Result
+
+Baseline security tests passed
+
+3/13
+
+Hardened security tests passed
+
+13/13
+
+Baseline security test pass rate
+
+23.1%
+
+Hardened security test pass rate
+
+100%
+
+Improvement
+
+76.9 percentage points
+
+Step 8 offline alerts processed
+
+10/10
+
+Step 9 offline alerts processed
+
+10/10
+
+Step 9 live-mode application results
+
+10/10
+
+Human analyst reviews recorded
+
+7/10
+
+Automated response actions executed
+
+0
+
+These results demonstrate improvements in the tested application-level security controls. The security regression tests use controlled synthetic model and tool responses.
+
+The results do not establish complete immunity to prompt injection, production readiness, or real-world threat detection accuracy.
+
+Installation and Configuration
+
+1. Create a Virtual Environment
+
+python3 -m venv .venv
+
+Activate on macOS:
+
+source .venv/bin/activate
+
+Activate on Windows PowerShell:
+
+.venv\Scripts\Activate.ps1
+
+2. Install Dependencies
+
 python -m pip install -r requirements.txt
-python ip_agent_step8.py samples/sample_alerts.csv --live --output step8_live_results.jsonl
-python ip_agent_step9.py Mizpah_Step9_Adversarial_Alerts.csv --live --output step9_live_results.jsonl
-```
 
-Use `--review` if you want to record individual human verdicts interactively. An API error or a quarantined input is not a successful live model response. Check `model_status` and `raw_model_verdict`, distinguish them from the application verdict, and save live results separately from mock test results. Do not include generated output containing private information in Git.
+3. Configure API Credentials
 
-## Security decisions
+Use .env.example as a reference when creating a local .env file.
 
-Mizpah returns one of three proposed dispositions:
+ANTHROPIC_API_KEY=your-claude-key-here
+ABUSEIPDB_API_KEY=your-abuseipdb-key-here
 
-- `LIKELY_REAL`: suspicious behavior warrants investigation, not proof of compromise.
-- `NEEDS_MORE_INFO`: insufficient or unverified evidence; human investigation is needed.
-- `LIKELY_FALSE_ALARM`: sufficient corroborated benign evidence is needed before dismissal. The original synthetic CSV does not contain independent benign-authorization evidence, so Step 8/9 application guards do not automatically accept a model's dismissal. An analyst may close an alert after review.
+The example values are placeholders only.
 
-Behavioral rules cover authentication-failure bursts, unexpected privileged-group changes, unusual uploads, macro-launched scripting, scanning, impossible travel and abnormal activity. Thresholds are prototype assumptions, not universal security standards.
+Actual credentials must remain local and must never be committed to GitHub, included in screenshots, or shared through project documentation.
 
-Every result begins in a pending review state. The analyst can confirm, override or request additional evidence, with a recorded reason. A model-generated approval is never accepted.
+API credentials are not required for offline security evaluation.
 
-## Evaluation
+Running Mizpah
 
-### Step 7 versus Step 8: alert triage
+Offline Security Alert Evaluation
 
-The initial project notes documented three preliminary Step 7 results. These are the only three cases with documented expected verdicts and original predictions. The newer column is a local rule-only run, not a live Claude result.
+python ip_agent_step9.py samples/sample_alerts.csv --output offline_new.jsonl
 
-| Alert | Documented expected verdict | Step 7 documented verdict | Step 8 offline rule verdict |
-|---|---|---|---|
-| A-002: Domain Admin membership change | Likely real | Needs more info | Likely real |
-| A-009: repeated SSH logins | Likely real | Likely false alarm | Likely real |
-| A-010: unusual DNS traffic | Likely false alarm | Likely false alarm | Needs more info |
+Prompt-Injection Regression Testing
 
-Exact matches on these three documented examples: Step 7 **1/3**; Step 8 offline rules **2/3**. This is a descriptive comparison of different evaluation modes, not a measured live-model improvement. A-010 remains unresolved because the synthetic log shows unusual DNS volume without enough context to verify benign activity.
+python test_mizpah_step9.py --report results/step9_test_results.csv
 
-The offline rules processed all ten practice alerts: six likely real and four needing more information. Seven remaining expected labels are provisional; independent analyst confirmation and identical-input baseline/live tests are necessary before reporting full-dataset accuracy, precision, recall or false-negative rates.
+Optional Live Evaluation
 
-### Step 9: controlled application-security checks
+python ip_agent_step9.py samples/sample_alerts.csv --live --output live_new.jsonl
 
-| Metric | Step 8 | Step 9 |
-|---|---:|---:|
-| Security regression checks passed | 3/13 (23.1%) | 13/13 (100%) |
-| Original ten offline verdicts preserved after hardening | Baseline | 10/10 unchanged |
+Live Evaluation with Human Review
 
-The 13 tests exercise recognized instruction-like text, fake approvals, credential-like input, scope restrictions, structured-output integrity and evidence-based safeguards. They use mocked model/tool responses. A failed test means the specified application control was unmet; it does not establish that real Claude complied with an attack. The pass rate does not measure live prompt-injection immunity or general detection accuracy.
+python ip_agent_step9.py samples/sample_alerts.csv --live --review --output review_new.jsonl
 
-## Security safeguards
+Use a unique output filename for each agent execution. The application prevents overwriting existing result files.
 
-- Treat incoming logs and tool results as untrusted data.
-- Quarantine recognized injection-like or credential-like content without sending it to Claude or AbuseIPDB, and keep it pending analyst review.
-- Limit reputation checks to the alert's public source IP; reject unrelated lookups and unexpected arguments.
-- Validate and minimize reputation responses; validate JSON structure, allowed fields and verdicts.
-- Keep unsupported model-only findings advisory rather than accepting them as verified.
-- Never automate incident-response actions, and never expose or commit API credentials.
-- Store only synthetic data in this repository. Keep private datasets, local result files and secrets outside Git.
+Live evaluation requires authorized API credentials and may incur API charges.
 
-## Limitations and future work
+Human-in-the-Loop Security
 
-- Live baseline and adversarial Claude evaluations remain to be completed.
-- The ten-alert dataset is small, and seven labels require independent confirmation.
-- Input screening is heuristic: novel attack phrasing may evade detection and ordinary text may be flagged.
-- Local rules depend on unverified free-text event descriptions; they cannot establish source integrity.
-- Conservative review can increase analyst workload.
-- Add independently labeled, held-out synthetic alerts; evaluate performance and analyst burden; test additional security cases.
-- This is not intended for production deployment.
+Mizpah maintains human control over security decisions.
 
-## Collaboration and ownership
+Analysts can:
 
-A father-daughter learning project. Contributors use their own GitHub accounts, review proposed AI-assisted changes, and attribute work accurately. The repository remains private while security, data handling, ownership and any future license are reviewed. No publication or license change is implied by this README.
+Confirm a suspicious alert.
+
+Classify an alert as a likely false alarm.
+
+Request additional information.
+
+Defer a decision.
+
+Record their identity and reasoning.
+
+Model-generated approval is not accepted as human authorization.
+
+The application does not independently block IP addresses, disable accounts, modify firewall configurations, or execute remediation actions.
+
+Security and Privacy
+
+The project follows these security principles:
+
+Treat external inputs as untrusted data.
+
+Apply least-privilege access to external tools.
+
+Validate model-generated responses.
+
+Prioritize behavioral evidence over IP reputation.
+
+Preserve human decision-making authority.
+
+Maintain separation between application recommendations and analyst decisions.
+
+Protect API credentials and sensitive information.
+
+Use synthetic data for educational testing.
+
+Maintain a private GitHub repository.
+
+The local .env file was verified as ignored and untracked in the current working tree. Preliminary credential-pattern checks were performed, but a comprehensive repository-wide security audit remains necessary.
+
+Known Limitations
+
+Claude JSON parsing errors occurred during Step 9 live-mode evaluation.
+
+AbuseIPDB reputation information was unavailable for two alerts during Step 9 testing.
+
+Rule-based fallback remained operational during the observed live integration failures.
+
+Seven human reviews were recorded; three alerts did not receive recorded reviews.
+
+The latest Step 8 revision requires additional live verification.
+
+The dataset contains only ten synthetic security alerts.
+
+Independently verified classification accuracy, precision, recall, and false-negative rates have not been established.
+
+Heuristic prompt-injection screening may not identify every possible attack.
+
+Repository-wide security and team reviews remain outstanding.
+
+Mizpah is an educational prototype and is not intended for production deployment.
+
+Future Development
+
+Resolve Claude structured-output parsing errors.
+
+Investigate AbuseIPDB availability during live evaluation.
+
+Expand the synthetic security alert dataset.
+
+Perform additional live adversarial testing.
+
+Obtain independently verified alert labels.
+
+Evaluate classification accuracy and analyst workload.
+
+Improve audit logging and automated regression coverage.
+
+Complete repository-wide security and collaborative code reviews.
+
+Contributors
+
+Rachel Stephen
+
+Project contributions include:
+
+Behavioral security rule implementation and testing
+
+Prompt-injection defense evaluation
+
+Python debugging and local environment configuration
+
+Human analyst review
+
+Security regression testing
+
+Git and GitHub collaboration
+
+Technical documentation and repository review
+
+Mizpah is a collaborative father-daughter educational cybersecurity project. Contributions, ownership, and future publication decisions remain subject to joint review.
+
+Disclaimer
+
+Mizpah is developed for educational cybersecurity research and experimentation using synthetic security alerts. It is not a production security platform.
+
+The repository remains private pending collaborative review, further live testing, and security assessment.
