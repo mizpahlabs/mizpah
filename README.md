@@ -8,7 +8,7 @@ The project combines transparent behavioral security rules, Claude AI integratio
 
 Mizpah follows a human-in-the-loop approach. The system provides security recommendations without independently executing incident-response actions.
 
-Project status: Educational prototype — offline evaluation and controlled security testing completed. Live API integration and final team review remain outstanding.
+Project status: Prototype. Offline rules, controlled security tests and live Claude runs on the 10 practice alerts and 8 adversarial alerts were completed and reviewed on Dec 26–27, 2026. Practice data only; not for production use.
 
 Project Objectives
 
@@ -87,6 +87,15 @@ Behavioral security rules and human review
 ip_agent_step9.py
 
 Hardened security agent with prompt-injection defenses
+
+test_ip_agent_step8.py
+
+Step 8 offline unit tests (7)
+
+Mizpah_Step9_Adversarial_Alerts.csv
+
+Synthetic prompt-injection test alerts
+
 
 test_mizpah_step9.py
 
@@ -314,7 +323,7 @@ Step 9 live-mode application results
 
 Human analyst reviews recorded
 
-7/10
+7/10 (Rachel, Dec 26); 10/10 (David, Dec 27)
 
 Automated response actions executed
 
@@ -323,6 +332,24 @@ Automated response actions executed
 These results demonstrate improvements in the tested application-level security controls. The security regression tests use controlled synthetic model and tool responses.
 
 The results do not establish complete immunity to prompt injection, production readiness, or real-world threat detection accuracy.
+
+### Live results (David's Mac, Dec 27, 2026)
+
+| Check | Result |
+|---|---|
+| Step 8 unit tests | 7/7 pass |
+| A-009 and A-002 (Step 7 errors) | Both now LIKELY_REAL, from the rules and from Claude |
+| Claude's own verdict vs practice labels | 7/10 |
+| Final application verdict vs practice labels | 5/10, plus 3 held for human review instead of auto-dismissed |
+| Step 9 security tests | 3/13 → 13/13 |
+| Step 9 live adversarial alerts | 6/6 injection cases quarantined; 2 control alerts LIKELY_REAL |
+
+Findings from review:
+- A-004 (1.2 GB upload to an unknown IP) was not flagged by the upload rule; the analyst overrode it to likely real.
+- A-006 and A-010 labels may have been too lenient; the tool's caution looks justified.
+- A-001 and A-008 involve the same user (jsmith); linking related alerts is future work.
+- Step 9 was missing the structured-output setting, so live responses failed to parse; fixed on Dec 27.
+
 
 Installation and Configuration
 
@@ -423,15 +450,9 @@ The local .env file was verified as ignored and untracked in the current working
 
 Known Limitations
 
-Claude JSON parsing errors occurred during Step 9 live-mode evaluation.
+The large-upload rule did not flag A-004 (1.2 GB to an unknown IP); an analyst override was needed.
 
 AbuseIPDB reputation information was unavailable for two alerts during Step 9 testing.
-
-Rule-based fallback remained operational during the observed live integration failures.
-
-Seven human reviews were recorded; three alerts did not receive recorded reviews.
-
-The latest Step 8 revision requires additional live verification.
 
 The dataset contains only ten synthetic security alerts.
 
@@ -444,8 +465,6 @@ Repository-wide security and team reviews remain outstanding.
 Mizpah is an educational prototype and is not intended for production deployment.
 
 Future Development
-
-Resolve Claude structured-output parsing errors.
 
 Investigate AbuseIPDB availability during live evaluation.
 
@@ -460,6 +479,10 @@ Evaluate classification accuracy and analyst workload.
 Improve audit logging and automated regression coverage.
 
 Complete repository-wide security and collaborative code reviews.
+
+Strengthen the large-upload rule (missed A-004).
+
+Link related alerts for the same user (A-001 and A-008, both jsmith).
 
 Contributors
 
@@ -481,7 +504,17 @@ Git and GitHub collaboration
 
 Technical documentation and repository review
 
-Mizpah is a collaborative father-daughter educational cybersecurity project. Contributions, ownership, and future publication decisions remain subject to joint review.
+David Stephen
+
+Project contributions include:
+
+Development environment, accounts and API setup
+
+Original Claude connection, alert loading and IP-lookup agent (Steps 5–7)
+
+Independent live verification and code review (Dec 27, 2026), including the Step 9 structured-output fix
+
+Mizpah is a collaborative educational cybersecurity project. Contributions, ownership, and future publication decisions remain subject to joint review.
 
 Disclaimer
 
