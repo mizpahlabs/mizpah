@@ -185,7 +185,7 @@ These results demonstrate improvements in the tested application-level security 
 
 The results do not establish complete immunity to prompt injection, production readiness, or real-world threat detection accuracy.
 
-### Live results (David's Mac, Dec 27, 2026)
+### Live results (Dec 27, 2026)
 
 | Check | Result |
 |---|---|
