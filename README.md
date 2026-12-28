@@ -24,8 +24,9 @@ Maintain human oversight of security decisions.
 
 Provide transparent and reproducible evaluation results.
 
-System Architecture
+## System Architecture
 
+```mermaid
 flowchart TD
     A[Synthetic Security Alerts] --> B[Input Validation and Screening]
     B -->|Suspicious Input| C[Quarantine]
@@ -39,6 +40,7 @@ flowchart TD
     C --> J[Human Analyst Review]
     H --> J
     J --> K[Decision and Audit Logging]
+```
 
 The application retains rule-based classification when live AI processing fails. Model-generated recommendations do not constitute human approval.
 
