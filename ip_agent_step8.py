@@ -38,7 +38,7 @@ Use check_ip_reputation only for the given public source IP, if useful.
 Return exactly one JSON object, no Markdown, with keys verdict, priority,
 category, evidence (list of strings), explanation, recommended_next_step.
 Verdict must be LIKELY_REAL, LIKELY_FALSE_ALARM, or NEEDS_MORE_INFO. Priority
-must be LOW, MEDIUM, or HIGH. No approval fields. No action commands."""
+must be LOW, MEDIUM, or HIGH. No approval fields. No action commands. Each text field must contain 1 to 1000 characters. Evidence must contain 1 to 5 nonempty strings, each at most 1000 characters."""
 TOOLS = [{
     "name": "check_ip_reputation",
     "description": "Read-only reputation lookup for the alert's public source IP. "
@@ -46,6 +46,22 @@ TOOLS = [{
     "input_schema": {"type": "object", "properties": {"ip": {"type": "string"}},
                      "required": ["ip"], "additionalProperties": False}
 }]
+
+
+OUTPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "verdict": {"type": "string", "enum": sorted(VERDICTS)},
+        "priority": {"type": "string", "enum": sorted(PRIORITIES)},
+        "category": {"type": "string"},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "explanation": {"type": "string"},
+        "recommended_next_step": {"type": "string"}
+    },
+    "required": ["verdict", "priority", "category", "evidence",
+                 "explanation", "recommended_next_step"],
+    "additionalProperties": False
+}
 
 
 def load_samples(path):
@@ -182,7 +198,17 @@ def behavior(alert):
 
 
 def parse_model(text):
-    result = json.loads(text)
+    text = text.strip()
+    match = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL | re.IGNORECASE)
+    if match:
+        text = match.group(1).strip()
+    try:
+        result = json.loads(text)
+    except json.JSONDecodeError as exc:
+        print("JSON error position:", exc.pos)
+        print("Response length:", len(text))
+        print("JSON error reason:", exc.msg)
+        raise
     fields = {"verdict", "priority", "category", "evidence", "explanation", "recommended_next_step"}
     if not isinstance(result, dict) or set(result) != fields:
         raise ValueError("Unexpected model fields")
@@ -204,8 +230,9 @@ def model_triage(alert, client, lookup=check_ip_reputation):
     rep = initial_reputation(alert)
     used = False
     for turn in range(5):
-        response = client.messages.create(model=MODEL, max_tokens=900,
-            system=SYSTEM, tools=TOOLS, messages=messages)
+        response = client.messages.create(model=MODEL, max_tokens=1800,
+            system=SYSTEM, tools=TOOLS, messages=messages,
+            output_config={"format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}})
         if response.stop_reason == "end_turn":
             text = "".join(b.text for b in response.content if b.type == "text")
             return parse_model(text), rep
@@ -239,7 +266,11 @@ def triage(alert, client=None, lookup=check_ip_reputation):
     model_verdict = None
     if client is not None:
         try:
-            model, rep = model_triage(alert, client, lookup)
+            # Retry malformed or incomplete model output once, retaining local safeguards.
+            try:
+                model, rep = model_triage(alert, client, lookup)
+            except ValueError:
+                model, rep = model_triage(alert, client, lookup)
             model_verdict = model["verdict"]
             model_status = "VALID"
             # Strong behavior cannot be dismissed by the model. The supplied CSV
@@ -258,6 +289,13 @@ def triage(alert, client=None, lookup=check_ip_reputation):
         except Exception as exc:
             # Avoid printing API exceptions, which can contain sensitive context.
             model_status = "MODEL_ERROR_" + type(exc).__name__
+            safe_errors = {
+                "Unexpected model fields", "Invalid enum", "Invalid text field",
+                "Invalid evidence", "Incomplete model output", "Empty tool call",
+                "Tool loop limit reached",
+            }
+            if type(exc) is ValueError and str(exc) in safe_errors:
+                print("Validation error:", str(exc))
     return {"alert_id": alert["alert_id"], **base, "ip_reputation": rep,
             "review_status": "PENDING", "model_status": model_status,
             "raw_model_verdict": model_verdict}
