@@ -374,7 +374,7 @@ Project contributions include:
 
 - Technical documentation and repository review
 
-### David Stephen
+### David
 
 Project contributions include:
 
